@@ -1,0 +1,219 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+
+type Kategori = {
+  id: number;
+  nama_kategori: string;
+};
+
+type Alat = {
+  id: number;
+  nama_alat: string;
+  jumlah_total: number;
+  jumlah_tersedia: number;
+  kondisi: string;
+  lokasi_penyimpanan: string;
+  deskripsi: string;
+  kategori: Kategori;
+  kategori_id: number;
+};
+
+export default function AlatPage() {
+  const [alatList, setAlatList] = useState<Alat[]>([]);
+  const [kategoriList, setKategoriList] = useState<Kategori[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Form states
+  const [editId, setEditId] = useState<number | null>(null);
+  const [namaAlat, setNamaAlat] = useState("");
+  const [kategoriId, setKategoriId] = useState("");
+  const [jumlahTotal, setJumlahTotal] = useState<number | string>(1);
+  const [kondisi, setKondisi] = useState("baik");
+  const [lokasiPenyimpanan, setLokasiPenyimpanan] = useState("");
+  const [deskripsi, setDeskripsi] = useState("");
+
+  useEffect(() => {
+    fetchData();
+    fetchKategori();
+  }, []);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/alat");
+      if (res.ok) setAlatList(await res.json());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchKategori = async () => {
+    try {
+      const res = await fetch("/api/kategori");
+      if (res.ok) setKategoriList(await res.json());
+    } catch (error) {}
+  };
+
+  const handleEditClick = (alat: Alat) => {
+    setEditId(alat.id);
+    setNamaAlat(alat.nama_alat);
+    setKategoriId(alat.kategori_id.toString());
+    setJumlahTotal(alat.jumlah_total);
+    setKondisi(alat.kondisi);
+    setLokasiPenyimpanan(alat.lokasi_penyimpanan || "");
+    setDeskripsi(alat.deskripsi || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEdit = () => {
+    setEditId(null);
+    setNamaAlat("");
+    setKategoriId("");
+    setJumlahTotal(1);
+    setKondisi("baik");
+    setLokasiPenyimpanan("");
+    setDeskripsi("");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const method = editId ? "PUT" : "POST";
+      const url = editId ? `/api/alat/${editId}` : "/api/alat";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          nama_alat: namaAlat, 
+          kategori_id: parseInt(kategoriId), 
+          jumlah_total: Number(jumlahTotal), 
+          kondisi, 
+          lokasi_penyimpanan: lokasiPenyimpanan, 
+          deskripsi 
+        }),
+      });
+
+      if (res.ok) {
+        cancelEdit();
+        fetchData();
+      } else {
+        alert("Gagal menyimpan alat");
+      }
+    } catch (error) {
+      alert("Terjadi kesalahan.");
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("Yakin ingin menghapus alat ini dari database secara permanen?")) return;
+    try {
+      const res = await fetch(`/api/alat/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        fetchData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Gagal menghapus");
+      }
+    } catch (error) {}
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-6">Kelola Alat Gudang</h1>
+
+      <div className="bg-white p-6 rounded-lg shadow-sm mb-8 relative border border-gray-100">
+        {editId && <div className="absolute top-0 left-0 w-full h-1 bg-yellow-400 rounded-t-lg"></div>}
+        <h2 className="text-lg font-semibold mb-4">{editId ? "Ubah Data Alat" : "Tambah Alat Baru"}</h2>
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Nama Alat</label>
+            <input type="text" required value={namaAlat} onChange={e => setNamaAlat(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Kategori</label>
+            <select required value={kategoriId} onChange={e => setKategoriId(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+              <option value="">Pilih Kategori...</option>
+              {kategoriList.map(k => (
+                <option key={k.id} value={k.id}>{k.nama_kategori}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Jumlah Total {editId && <span className="text-yellow-600 font-normal text-xs">(Akan mereset ketersediaan)</span>}</label>
+            <input type="number" min="1" required value={jumlahTotal} onChange={e => setJumlahTotal(e.target.value === "" ? "" : parseInt(e.target.value))} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Kondisi</label>
+            <select value={kondisi} onChange={e => setKondisi(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+              <option value="baik">Baik</option>
+              <option value="rusak_ringan">Rusak Ringan</option>
+              <option value="rusak_berat">Rusak Berat</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700">Lokasi Penyimpanan</label>
+            <input type="text" value={lokasiPenyimpanan} onChange={e => setLokasiPenyimpanan(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <div className="md:col-span-2 flex space-x-3 mt-2">
+            <button type="submit" className={`px-4 py-2 rounded-md text-white font-medium ${editId ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-blue-600 hover:bg-blue-700'}`}>
+                {editId ? "Perbarui Data Alat" : "Simpan Alat Baru"}
+            </button>
+            {editId && (
+                <button type="button" onClick={cancelEdit} className="px-4 py-2 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200">Batal</button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+        <h2 className="text-lg font-semibold mb-4">Daftar Alat</h2>
+        {loading ? (
+          <p>Memuat data...</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Alat</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tersedia/Total</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kondisi</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {alatList.map((alat) => (
+                  <tr key={alat.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">{alat.nama_alat}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{alat.kategori?.nama_kategori}</td>
+                    <td className="px-6 py-4 whitespace-nowrap font-medium text-blue-600">
+                      {alat.jumlah_tersedia} / {alat.jumlah_total}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap capitalize">
+                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${alat.kondisi === 'baik' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                         {alat.kondisi.replace('_', ' ')}
+                       </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">{alat.lokasi_penyimpanan}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center space-x-2">
+                        <button onClick={() => handleEditClick(alat)} className="text-blue-600 hover:text-blue-900 inline-block" title="Edit">
+                            <PencilSquareIcon className="w-5 h-5 mx-1" />
+                        </button>
+                        <button onClick={() => handleDelete(alat.id)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
+                            <TrashIcon className="w-5 h-5 mx-1" />
+                        </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

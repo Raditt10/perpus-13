@@ -1,0 +1,143 @@
+// ============================================================
+// Prisma Schema — Aplikasi Peminjaman Alat Gudang Sekolah
+// Database: PostgreSQL (Supabase)
+// Semua tabel & kolom dalam Bahasa Indonesia
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUM
+// ============================================================
+
+enum Peran {
+  admin
+  petugas
+  peminjam
+}
+
+enum KondisiAlat {
+  baik
+  rusak_ringan
+  rusak_berat
+}
+
+enum StatusPeminjaman {
+  menunggu
+  disetujui
+  ditolak
+  dipinjam
+  dikembalikan
+}
+
+// ============================================================
+// TABEL: pengguna
+// ============================================================
+model Pengguna {
+  id            Int      @id @default(autoincrement())
+  nama_lengkap  String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(100)
+  kata_sandi    String   @db.VarChar(255)
+  peran         Peran    @default(peminjam)
+  no_telepon    String?  @db.VarChar(20)
+  alamat        String?  @db.Text
+  aktif         Boolean  @default(true)
+  dibuat_pada   DateTime @default(now())
+  diperbarui_pada DateTime @default(now()) @updatedAt
+
+  // Relasi
+  peminjaman        Peminjaman[]    @relation("PeminjamRelasi")
+  persetujuan       Peminjaman[]    @relation("PetugasRelasi")
+  log_aktivitas     LogAktivitas[]
+
+  @@map("pengguna")
+}
+
+// ============================================================
+// TABEL: kategori_alat
+// ============================================================
+model KategoriAlat {
+  id              Int      @id @default(autoincrement())
+  nama_kategori   String   @unique @db.VarChar(100)
+  deskripsi       String?  @db.Text
+  dibuat_pada     DateTime @default(now())
+  diperbarui_pada DateTime @default(now()) @updatedAt
+
+  // Relasi
+  alat Alat[]
+
+  @@map("kategori_alat")
+}
+
+// ============================================================
+// TABEL: alat
+// ============================================================
+model Alat {
+  id                  Int         @id @default(autoincrement())
+  nama_alat           String      @db.VarChar(100)
+  kategori_id         Int
+  jumlah_total        Int         @default(1)
+  jumlah_tersedia     Int         @default(1)
+  kondisi             KondisiAlat @default(baik)
+  lokasi_penyimpanan  String?     @db.VarChar(100)
+  deskripsi           String?     @db.Text
+  dibuat_pada         DateTime    @default(now())
+  diperbarui_pada     DateTime    @default(now()) @updatedAt
+
+  // Relasi
+  kategori   KategoriAlat @relation(fields: [kategori_id], references: [id], onDelete: Cascade)
+  peminjaman Peminjaman[]
+
+  @@map("alat")
+}
+
+// ============================================================
+// TABEL: peminjaman
+// ============================================================
+model Peminjaman {
+  id                      Int               @id @default(autoincrement())
+  pengguna_id             Int
+  alat_id                 Int
+  jumlah_pinjam           Int               @default(1)
+  tanggal_pinjam          DateTime          @db.Date
+  tanggal_kembali_rencana DateTime          @db.Date
+  tanggal_kembali_aktual  DateTime?         @db.Date
+  status                  StatusPeminjaman  @default(menunggu)
+  denda                   Int               @default(0)
+  catatan                 String?           @db.Text
+  disetujui_oleh          Int?
+  dibuat_pada             DateTime          @default(now())
+  diperbarui_pada         DateTime          @default(now()) @updatedAt
+
+  // Relasi
+  pengguna  Pengguna @relation("PeminjamRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)
+  alat      Alat     @relation(fields: [alat_id], references: [id], onDelete: Cascade)
+  petugas   Pengguna? @relation("PetugasRelasi", fields: [disetujui_oleh], references: [id], onDelete: SetNull)
+
+  @@map("peminjaman")
+}
+
+// ============================================================
+// TABEL: log_aktivitas
+// ============================================================
+model LogAktivitas {
+  id             Int      @id @default(autoincrement())
+  pengguna_id    Int?
+  aksi           String   @db.VarChar(50)
+  tabel_terkait  String?  @db.VarChar(50)
+  data_id        Int?
+  keterangan     String?  @db.Text
+  dibuat_pada    DateTime @default(now())
+
+  // Relasi
+  pengguna Pengguna? @relation(fields: [pengguna_id], references: [id], onDelete: SetNull)
+
+  @@map("log_aktivitas")
+}

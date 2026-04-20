@@ -1,0 +1,118 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { format } from "date-fns";
+import { id } from "date-fns/locale";
+import { TrashIcon } from "@heroicons/react/24/outline";
+
+type Peminjaman = {
+  id: number;
+  alat: { nama_alat: string };
+  pengguna: { nama_lengkap: string; email: string };
+  jumlah_pinjam: number;
+  tanggal_pinjam: string;
+  status: string;
+  denda: number;
+};
+
+export default function RiwayatPeminjamanAdmin() {
+  const [data, setData] = useState<Peminjaman[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch("/api/peminjaman"); // GET api/peminjaman (sudah dibuat untuk fetch semua jika user adalah admin)
+      if (res.ok) setData(await res.json());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "menunggu": return "bg-yellow-100 text-yellow-800";
+      case "disetujui": return "bg-blue-100 text-blue-800";
+      case "dipinjam": return "bg-indigo-100 text-indigo-800";
+      case "dikembalikan": return "bg-green-100 text-green-800";
+      case "ditolak": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const handleDelete = async (deleteId: number) => {
+    if (!confirm("YAKIN HAPUS PERMANEN RIWAYAT INI? Ini dapat merusak jejak logistik!")) return;
+    try {
+      const res = await fetch(`/api/peminjaman/${deleteId}`, { method: "DELETE" });
+      if (res.ok) fetchData();
+      else alert("Gagal menghapus riwayat peminjaman");
+    } catch (error) {
+      alert("Terjadi kesalahan.");
+    }
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-6">Seluruh Riwayat Peminjaman Database</h1>
+
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        {loading ? (
+          <div className="p-6 text-center text-gray-500">Memuat data...</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Peminjam</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barang</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Pinjam</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Denda</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {data.map((row) => (
+                  <tr key={row.id}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#{row.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="font-medium text-gray-900">{row.pengguna?.nama_lengkap}</div>
+                        <div className="text-sm text-gray-500">{row.pengguna?.email}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="font-medium text-gray-900">{row.alat?.nama_alat}</div>
+                        <div className="text-xs text-gray-500">Qty: {row.jumlah_pinjam}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {format(new Date(row.tanggal_pinjam), "dd MMMM yyyy", { locale: id })}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
+                      Rp {row.denda.toLocaleString('id-ID')}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap capitalize">
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(row.status)}`}>
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm">
+                      <button onClick={() => handleDelete(row.id)} className="text-red-600 hover:text-red-900 mx-auto block" title="Hapus Permanen">
+                          <TrashIcon className="w-5 h-5 mx-auto" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {data.length === 0 && (
+                  <tr><td colSpan={7} className="px-6 py-4 text-center text-gray-500">Belum ada riwayat peminjaman di sistem ini.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
