@@ -67,9 +67,8 @@ export default function Sidebar({ role }: { role: string }) {
         })}
       </nav>
       <div className="p-4 border-t border-gray-200 bg-gray-50/50">
-         <div className="text-xs text-gray-500 mb-1">Status Sistem:</div>
-         <div className="flex items-center text-xs font-semibold text-emerald-600">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 mr-2"></span> Online
+         <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest text-center">
+            © Rafaditya Syahputra
          </div>
       </div>
     </div>

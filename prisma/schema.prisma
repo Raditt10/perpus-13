@@ -88,6 +88,7 @@ model Alat {
   kondisi             KondisiAlat @default(baik)
   lokasi_penyimpanan  String?     @db.VarChar(100)
   deskripsi           String?     @db.Text
+  foto_url            String?     @db.VarChar(255)
   dibuat_pada         DateTime    @default(now())
   diperbarui_pada     DateTime    @default(now()) @updatedAt
 

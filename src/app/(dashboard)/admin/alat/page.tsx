@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { useAlert } from "@/hooks/useAlert";
 import DeleteConfirmation from "@/components/DeleteConfirmation";
+import Image from "next/image";
 
 type Kategori = {
   id: number;
@@ -18,6 +19,7 @@ type Alat = {
   kondisi: string;
   lokasi_penyimpanan: string;
   deskripsi: string;
+  foto_url?: string | null;
   kategori: Kategori;
   kategori_id: number;
 };
@@ -40,6 +42,10 @@ export default function AlatPage() {
   // Delete confirmation states
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  
+  // Image upload states
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -71,6 +77,8 @@ export default function AlatPage() {
     setKondisi(alat.kondisi);
     setLokasiPenyimpanan(alat.lokasi_penyimpanan || "");
     setDeskripsi(alat.deskripsi || "");
+    setFotoFile(null);
+    setFotoPreview(alat.foto_url || null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -82,6 +90,8 @@ export default function AlatPage() {
     setKondisi("baik");
     setLokasiPenyimpanan("");
     setDeskripsi("");
+    setFotoFile(null);
+    setFotoPreview(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,17 +100,20 @@ export default function AlatPage() {
       const method = editId ? "PUT" : "POST";
       const url = editId ? `/api/alat/${editId}` : "/api/alat";
 
+      const formData = new FormData();
+      formData.append("nama_alat", namaAlat);
+      formData.append("kategori_id", kategoriId);
+      formData.append("jumlah_total", String(jumlahTotal));
+      formData.append("kondisi", kondisi);
+      formData.append("lokasi_penyimpanan", lokasiPenyimpanan);
+      formData.append("deskripsi", deskripsi);
+      if (fotoFile) {
+        formData.append("foto", fotoFile);
+      }
+
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          nama_alat: namaAlat, 
-          kategori_id: parseInt(kategoriId), 
-          jumlah_total: Number(jumlahTotal), 
-          kondisi, 
-          lokasi_penyimpanan: lokasiPenyimpanan, 
-          deskripsi 
-        }),
+        body: formData,
       });
 
       if (res.ok) {
@@ -109,7 +122,8 @@ export default function AlatPage() {
         cancelEdit();
         fetchData();
       } else {
-        showError("Gagal menyimpan alat");
+        const data = await res.json();
+        showError(data.error || "Gagal menyimpan alat");
       }
     } catch (error) {
       showError("Terjadi kesalahan saat menyimpan alat");
@@ -182,6 +196,25 @@ export default function AlatPage() {
             <label className="block text-sm font-medium text-gray-700">Lokasi Penyimpanan</label>
             <input type="text" value={lokasiPenyimpanan} onChange={e => setLokasiPenyimpanan(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500" />
           </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700">Upload Foto Alat</label>
+            <input type="file" accept="image/*" onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                setFotoFile(file);
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                  setFotoPreview(reader.result as string);
+                };
+                reader.readAsDataURL(file);
+              }
+            }} className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            {fotoPreview && (
+              <div className="mt-3 relative w-32 h-32 rounded-lg overflow-hidden border border-gray-300 bg-gray-50">
+                <img src={fotoPreview} alt="Preview" className="w-full h-full object-cover" />
+              </div>
+            )}
+          </div>
           <div className="md:col-span-2 flex space-x-3 mt-2">
             <button type="submit" className={`px-4 py-2 rounded-md text-white font-medium ${editId ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-blue-600 hover:bg-blue-700'}`}>
                 {editId ? "Perbarui Data Alat" : "Simpan Alat Baru"}
@@ -202,6 +235,7 @@ export default function AlatPage() {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Foto</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Alat</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tersedia/Total Dipinjam</th>
@@ -213,6 +247,15 @@ export default function AlatPage() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {alatList.map((alat) => (
                   <tr key={alat.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {alat.foto_url ? (
+                        <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100">
+                          <img src={alat.foto_url} alt={alat.nama_alat} className="w-full h-full object-cover" />
+                        </div>
+                      ) : (
+                        <div className="w-12 h-12 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400 text-xs">No Image</div>
+                      )}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">{alat.nama_alat}</td>
                     <td className="px-6 py-4 whitespace-nowrap">{alat.kategori?.nama_kategori}</td>
                     <td className="px-6 py-4 whitespace-nowrap font-medium text-blue-600">
