@@ -53,6 +53,25 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Gagal mengajukan peminjaman" }, { status: 500 });
+    // Parse database error message untuk user-friendly message
+    let errorMessage = "Gagal mengajukan peminjaman";
+    
+    if (error.message) {
+      const msg = error.message;
+      // Extract pesan dari ERROR: [message]
+      if (msg.includes("Stok alat tidak mencukupi")) {
+        const match = msg.match(/Terisa:\s*(\d+)/);
+        const remaining = match ? match[1] : "0";
+        errorMessage = `Stok alat tidak mencukupi. Sisa stok hanya ${remaining} unit.`;
+      } else if (msg.includes("tanggal kembali")) {
+        errorMessage = "Tanggal pengembalian harus di masa depan.";
+      } else if (msg.includes("ERROR:")) {
+        // Generic database error - extract user-friendly part
+        const parts = msg.split("ERROR:");
+        errorMessage = parts[1]?.trim() || errorMessage;
+      }
+    }
+    
+    return NextResponse.json({ error: errorMessage }, { status: 400 });
   }
 }

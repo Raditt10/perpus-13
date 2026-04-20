@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { useAlert } from "@/hooks/useAlert";
+import DeleteConfirmation from "@/components/DeleteConfirmation";
 
 type Kategori = {
   id: number;
@@ -12,11 +14,16 @@ type Kategori = {
 export default function KategoriPage() {
   const [kategori, setKategori] = useState<Kategori[]>([]);
   const [loading, setLoading] = useState(true);
+  const { success, error: showError, warning } = useAlert();
 
   // Form states
   const [editId, setEditId] = useState<number | null>(null);
   const [namaKategori, setNamaKategori] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
+  
+  // Delete confirmation states
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -62,26 +69,45 @@ export default function KategoriPage() {
         body: JSON.stringify({ nama_kategori: namaKategori, deskripsi }),
       });
       if (res.ok) {
+        const message = editId ? "Kategori berhasil diperbarui!" : "Kategori berhasil ditambahkan!";
+        success(message, 3000);
         cancelEdit();
         fetchData();
       } else {
         const err = await res.json();
-        alert("Gagal: " + err.error);
+        showError(err.error || "Gagal menyimpan kategori");
       }
     } catch (error) {
-      alert("Terjadi kesalahan.");
+      showError("Terjadi kesalahan saat menyimpan kategori");
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Yakin ingin menghapus kategori ini secara permanen?")) return;
+  const handleDeleteClick = (kat: Kategori) => {
+    setDeleteConfirm({ id: kat.id, name: kat.nama_kategori });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteConfirm) return;
+    
+    setIsDeleting(true);
     try {
-      const res = await fetch(`/api/kategori/${id}`, { method: "DELETE" });
-      if (res.ok) fetchData();
-      else alert("Gagal menghapus kategori");
+      const res = await fetch(`/api/kategori/${deleteConfirm.id}`, { method: "DELETE" });
+      if (res.ok) {
+        success("Kategori berhasil dihapus!", 3000);
+        setDeleteConfirm(null);
+        fetchData();
+      } else {
+        showError("Gagal menghapus kategori");
+      }
     } catch (error) {
-      alert("Terjadi kesalahan");
+      showError("Terjadi kesalahan saat menghapus kategori");
+    } finally {
+      setIsDeleting(false);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm(null);
   };
 
   return (
@@ -134,7 +160,7 @@ export default function KategoriPage() {
                         <button onClick={() => handleEditClick(kat)} className="text-blue-600 hover:text-blue-900 inline-block" title="Edit">
                             <PencilSquareIcon className="w-5 h-5 mx-1" />
                         </button>
-                        <button onClick={() => handleDelete(kat.id)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
+                        <button onClick={() => handleDeleteClick(kat)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
                             <TrashIcon className="w-5 h-5 mx-1" />
                         </button>
                     </td>
@@ -145,6 +171,17 @@ export default function KategoriPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmation
+        isOpen={deleteConfirm !== null}
+        title="Hapus Kategori?"
+        message="Kategori ini akan dihapus secara permanen. Pastikan tidak ada alat yang menggunakan kategori ini sebelum menghapus."
+        itemName={deleteConfirm?.name}
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </div>
   );
 }

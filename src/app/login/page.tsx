@@ -4,17 +4,17 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAlert } from "@/hooks/useAlert";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { success, error: showError } = useAlert();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     try {
@@ -25,12 +25,13 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        setError(res.error);
+        showError(res.error);
       } else {
-        router.refresh();
+        success("Login berhasil! Mengalihkan...", 3000);
+        setTimeout(() => router.push("/"), 500);
       }
     } catch (err) {
-      setError("Terjadi kesalahan. Silakan coba lagi.");
+      showError("Terjadi kesalahan. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -48,11 +49,6 @@ export default function LoginPage() {
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleLogin}>
-          {error && (
-            <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm text-center">
-              {error}
-            </div>
-          )}
           <div className="space-y-4 rounded-md shadow-sm">
             <div>
               <label htmlFor="email-address" className="sr-only">

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { useAlert } from "@/hooks/useAlert";
+import DeleteConfirmation from "@/components/DeleteConfirmation";
 
 type Pengguna = {
   id: number;
@@ -14,6 +16,7 @@ type Pengguna = {
 export default function PenggunaPage() {
   const [pengguna, setPengguna] = useState<Pengguna[]>([]);
   const [loading, setLoading] = useState(true);
+  const { success, error: showError } = useAlert();
 
   // Form states
   const [editId, setEditId] = useState<number | null>(null);
@@ -22,6 +25,10 @@ export default function PenggunaPage() {
   const [kata_sandi, setKataSandi] = useState("");
   const [peran, setPeran] = useState("peminjam");
   const [aktif, setAktif] = useState(true);
+  
+  // Delete confirmation states
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -79,26 +86,45 @@ export default function PenggunaPage() {
       });
 
       if (res.ok) {
+        const message = editId ? "Pengguna berhasil diperbarui!" : "Pengguna berhasil ditambahkan!";
+        success(message, 3000);
         cancelEdit();
         fetchData();
       } else {
         const err = await res.json();
-        alert("Gagal: " + err.error);
+        showError(err.error || "Gagal menyimpan pengguna");
       }
     } catch (error) {
-      alert("Terjadi kesalahan.");
+      showError("Terjadi kesalahan saat menyimpan pengguna");
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Yakin ingin menghapus pengguna ini secara permanen?")) return;
+  const handleDeleteClick = (user: Pengguna) => {
+    setDeleteConfirm({ id: user.id, name: user.nama_lengkap });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteConfirm) return;
+    
+    setIsDeleting(true);
     try {
-      const res = await fetch(`/api/pengguna/${id}`, { method: "DELETE" });
-      if (res.ok) fetchData();
-      else alert("Gagal menghapus pengguna");
+      const res = await fetch(`/api/pengguna/${deleteConfirm.id}`, { method: "DELETE" });
+      if (res.ok) {
+        success("Pengguna berhasil dihapus!", 3000);
+        setDeleteConfirm(null);
+        fetchData();
+      } else {
+        showError("Gagal menghapus pengguna");
+      }
     } catch (error) {
-      alert("Terjadi kesalahan.");
+      showError("Terjadi kesalahan saat menghapus pengguna");
+    } finally {
+      setIsDeleting(false);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm(null);
   };
 
   return (
@@ -180,7 +206,7 @@ export default function PenggunaPage() {
                         <button onClick={() => handleEditClick(user)} className="text-blue-600 hover:text-blue-900 inline-block" title="Edit">
                             <PencilSquareIcon className="w-5 h-5 mx-1" />
                         </button>
-                        <button onClick={() => handleDelete(user.id)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
+                        <button onClick={() => handleDeleteClick(user)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
                             <TrashIcon className="w-5 h-5 mx-1" />
                         </button>
                     </td>
@@ -191,6 +217,17 @@ export default function PenggunaPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmation
+        isOpen={deleteConfirm !== null}
+        title="Hapus Pengguna?"
+        message="Pengguna ini akan dihapus secara permanen dari sistem. Riwayat peminjaman mereka akan tetap tersimpan untuk audit trail."
+        itemName={deleteConfirm?.name}
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </div>
   );
 }

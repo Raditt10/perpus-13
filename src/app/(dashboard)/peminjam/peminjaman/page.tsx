@@ -15,7 +15,7 @@ export default function AjukanPeminjaman() {
   const [loading, setLoading] = useState(true);
 
   const [alatId, setAlatId] = useState("");
-  const [jumlahPinjam, setJumlahPinjam] = useState(1);
+  const [jumlahPinjam, setJumlahPinjam] = useState("1");
   const [tanggalKembali, setTanggalKembali] = useState("");
   const [catatan, setCatatan] = useState("");
 
@@ -38,13 +38,16 @@ export default function AjukanPeminjaman() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(""); setSuccess("");
+    
+    const jumlah = parseInt(jumlahPinjam) || 1;
+    
     try {
       const res = await fetch("/api/peminjaman", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           alat_id: parseInt(alatId),
-          jumlah_pinjam: jumlahPinjam,
+          jumlah_pinjam: jumlah,
           tanggal_kembali_rencana: tanggalKembali,
           catatan
         }),
@@ -53,7 +56,7 @@ export default function AjukanPeminjaman() {
       const data = await res.json();
       if (res.ok) {
         setSuccess("Peminjaman berhasil diajukan dan menunggu persetujuan Petugas.");
-        setAlatId(""); setJumlahPinjam(1); setTanggalKembali(""); setCatatan("");
+        setAlatId(""); setJumlahPinjam("1"); setTanggalKembali(""); setCatatan("");
         fetchAlat(); // Refresh stock
       } else {
         setError(data.error || "Gagal mengajukan peminjaman.");
@@ -86,7 +89,7 @@ export default function AjukanPeminjaman() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700">Jumlah Pinjam</label>
-            <input type="number" min="1" required value={jumlahPinjam} onChange={e => setJumlahPinjam(parseInt(e.target.value))} className="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 border" />
+            <input type="number" min="1" required value={jumlahPinjam} onChange={e => setJumlahPinjam(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 border" />
           </div>
 
           <div>

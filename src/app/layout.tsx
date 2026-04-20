@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
+import { AlertProvider } from "@/context/AlertContext";
+import AlertContainer from "@/components/AlertContainer";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -22,7 +24,12 @@ export default function RootLayout({
       lang="id"
       className={`${nunito.variable} h-full antialiased font-sans`}
     >
-      <body className="font-sans min-h-full flex flex-col text-gray-900 bg-white">{children}</body>
+      <body className="font-sans min-h-full flex flex-col text-gray-900 bg-white">
+        <AlertProvider>
+          <AlertContainer />
+          {children}
+        </AlertProvider>
+      </body>
     </html>
   );
 }

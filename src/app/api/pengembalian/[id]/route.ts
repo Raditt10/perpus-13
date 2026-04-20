@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthSession } from "@/lib/auth";
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const session = await getAuthSession();
     if (!session || session.user.role !== "peminjam") {
       return NextResponse.json({ error: "Hanya peminjam yang bisa kembalikan alat" }, { status: 403 });
     }
 
-    const peminjamanId = parseInt(params.id);
+    const peminjamanId = parseInt(id);
     const currentDate = new Date();
 
     // Verifikasi peminjaman
@@ -18,7 +19,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
 
     if (!peminjaman || peminjaman.status !== "dipinjam") {
-       throw new Error("Transaski ini tidak valid untuk dikembalikan");
+       throw new Error("Transaksi ini tidak valid untuk dikembalikan");
     }
 
     // Melakukan proses update biasa

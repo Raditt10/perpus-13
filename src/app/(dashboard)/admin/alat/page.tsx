@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { useAlert } from "@/hooks/useAlert";
+import DeleteConfirmation from "@/components/DeleteConfirmation";
 
 type Kategori = {
   id: number;
@@ -24,6 +26,7 @@ export default function AlatPage() {
   const [alatList, setAlatList] = useState<Alat[]>([]);
   const [kategoriList, setKategoriList] = useState<Kategori[]>([]);
   const [loading, setLoading] = useState(true);
+  const { success, error: showError } = useAlert();
 
   // Form states
   const [editId, setEditId] = useState<number | null>(null);
@@ -33,6 +36,10 @@ export default function AlatPage() {
   const [kondisi, setKondisi] = useState("baik");
   const [lokasiPenyimpanan, setLokasiPenyimpanan] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
+  
+  // Delete confirmation states
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -97,27 +104,45 @@ export default function AlatPage() {
       });
 
       if (res.ok) {
+        const message = editId ? "Alat berhasil diperbarui!" : "Alat berhasil ditambahkan!";
+        success(message, 3000);
         cancelEdit();
         fetchData();
       } else {
-        alert("Gagal menyimpan alat");
+        showError("Gagal menyimpan alat");
       }
     } catch (error) {
-      alert("Terjadi kesalahan.");
+      showError("Terjadi kesalahan saat menyimpan alat");
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Yakin ingin menghapus alat ini dari database secara permanen?")) return;
+  const handleDeleteClick = (alat: Alat) => {
+    setDeleteConfirm({ id: alat.id, name: alat.nama_alat });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteConfirm) return;
+    
+    setIsDeleting(true);
     try {
-      const res = await fetch(`/api/alat/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/alat/${deleteConfirm.id}`, { method: "DELETE" });
       if (res.ok) {
+        success("Alat berhasil dihapus!", 3000);
+        setDeleteConfirm(null);
         fetchData();
       } else {
         const data = await res.json();
-        alert(data.error || "Gagal menghapus");
+        showError(data.error || "Gagal menghapus alat");
       }
-    } catch (error) {}
+    } catch (error) {
+      showError("Terjadi kesalahan saat menghapus alat");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirm(null);
   };
 
   return (
@@ -179,7 +204,7 @@ export default function AlatPage() {
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Alat</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tersedia/Total</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tersedia/Total Dipinjam</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kondisi</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
@@ -203,7 +228,7 @@ export default function AlatPage() {
                         <button onClick={() => handleEditClick(alat)} className="text-blue-600 hover:text-blue-900 inline-block" title="Edit">
                             <PencilSquareIcon className="w-5 h-5 mx-1" />
                         </button>
-                        <button onClick={() => handleDelete(alat.id)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
+                        <button onClick={() => handleDeleteClick(alat)} className="text-red-600 hover:text-red-900 inline-block" title="Hapus">
                             <TrashIcon className="w-5 h-5 mx-1" />
                         </button>
                     </td>
@@ -214,6 +239,17 @@ export default function AlatPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmation
+        isOpen={deleteConfirm !== null}
+        title="Hapus Alat?"
+        message="Alat ini akan dihapus secara permanen dari database. Data stok dan riwayat peminjaman akan tetap tersimpan."
+        itemName={deleteConfirm?.name}
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </div>
   );
 }

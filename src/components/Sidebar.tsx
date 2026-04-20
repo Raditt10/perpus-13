@@ -28,14 +28,15 @@ export default function Sidebar({ role }: { role: string }) {
     petugas: [
       { name: "Beranda", href: "/petugas", icon: HomeIcon },
       { name: "Persetujuan Peminjaman", href: "/petugas/peminjaman", icon: DocumentArrowUpIcon },
-      { name: "Pantau Pengembalian", href: "/petugas/pengembalian", icon: DocumentArrowDownIcon },
+      { name: "Riwayat Peminjaman", href: "/petugas/pengembalian", icon: ClipboardDocumentListIcon },
       { name: "Laporan", href: "/petugas/laporan", icon: ChartBarIcon },
     ],
     peminjam: [
       { name: "Beranda", href: "/peminjam", icon: HomeIcon },
       { name: "Daftar Alat", href: "/peminjam/daftar-alat", icon: CubeIcon },
       { name: "Peminjaman Saya", href: "/peminjam/peminjaman", icon: DocumentArrowUpIcon },
-      { name: "Pengembalian Saya", href: "/peminjam/pengembalian", icon: DocumentArrowDownIcon },
+      { name: "Riwayat Peminjaman", href: "/peminjam/riwayat", icon: ClipboardDocumentListIcon },
+      { name: "Status Pengembalian", href: "/peminjam/pengembalian", icon: DocumentArrowDownIcon },
     ]
   };
 
