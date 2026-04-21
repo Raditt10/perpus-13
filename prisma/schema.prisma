@@ -14,7 +14,6 @@ datasource db {
 
 enum Peran {
   admin
-  petugas
   anggota
 }
 

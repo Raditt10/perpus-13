@@ -6,19 +6,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const { id } = await params;
     const session = await getAuthSession();
-    if (!session || session.user.role !== "petugas") {
-      return NextResponse.json({ error: "Hanya petugas yang bisa menyetujui" }, { status: 403 });
+    if (!session || session.user.role !== "admin") {
+      return NextResponse.json({ error: "Hanya admin yang bisa menyetujui" }, { status: 403 });
     }
     
-    const petugasId = parseInt(session.user.id);
+    const adminId = parseInt(session.user.id);
 
     // Update status langsung ke "dipinjam" (status setelah disetujui)
-    // dan set disetujui_oleh dengan petugas yang approve
+    // dan set disetujui_oleh dengan admin yang approve
     const updated = await prisma.peminjaman.update({
       where: { id: parseInt(id) },
       data: {
         status: "dipinjam",
-        disetujui_oleh: petugasId
+        disetujui_oleh: adminId
       },
       include: { buku: true, pengguna: true }
     });

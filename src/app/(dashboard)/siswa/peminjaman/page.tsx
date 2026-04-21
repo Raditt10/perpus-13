@@ -54,7 +54,7 @@ export default function AjukanPeminjaman() {
 
       const data = await res.json();
       if (res.ok) {
-        alertSuccess("Peminjaman berhasil diajukan dan menunggu persetujuan Petugas.");
+        alertSuccess("Peminjaman berhasil diajukan dan menunggu persetujuan Admin.");
         setBukuId(""); setJumlahPinjam("1"); setTanggalKembali(""); setCatatan("");
         fetchData(); // Refresh stock list
       } else {

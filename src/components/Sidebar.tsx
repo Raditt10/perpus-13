@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
   HomeIcon, 
@@ -35,12 +36,7 @@ export default function Sidebar({
       { name: "Laporan", href: "/admin/laporan", icon: ChartBarIcon },
       { name: "Log Aktivitas", href: "/admin/log-aktivitas", icon: ChartBarIcon },
     ],
-    petugas: [
-      { name: "Beranda", href: "/petugas", icon: HomeIcon },
-      { name: "Kelola Buku", href: "/petugas/buku", icon: BookOpenIcon },
-      { name: "Persetujuan Peminjaman", href: "/petugas/peminjaman", icon: ClipboardDocumentListIcon },
-      { name: "Laporan", href: "/petugas/laporan", icon: ChartBarIcon },
-    ],
+
     anggota: [
       { name: "Beranda", href: "/siswa", icon: HomeIcon },
       { name: "Katalog Buku", href: "/siswa/daftar-buku", icon: BookOpenIcon },
@@ -59,7 +55,10 @@ export default function Sidebar({
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
         <div className="h-16 flex items-center justify-between px-6 border-b border-gray-200">
-          <h1 className="text-xl font-bold font-serif italic text-blue-700 tracking-tight">Perpus13</h1>
+          <div className="flex items-center gap-2">
+            <Image src="/logo13.png" alt="Logo Perpus13" width={32} height={32} className="rounded" />
+            <h1 className="text-xl font-bold font-serif italic text-blue-700 tracking-tight">Perpus13</h1>
+          </div>
           <button 
             onClick={() => setIsOpen?.(false)}
             className="md:hidden p-1 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"

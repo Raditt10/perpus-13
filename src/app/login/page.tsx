@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useAlert } from "@/hooks/useAlert";
 
 export default function LoginPage() {
@@ -55,8 +56,9 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-lg shadow-md border border-gray-100">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        <div className="flex flex-col items-center">
+          <Image src="/logo13.png" alt="Logo Perpus13" width={64} height={64} className="rounded-lg" />
+          <h2 className="mt-4 text-center text-3xl font-extrabold text-gray-900">
             Perpus13
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">

@@ -10,7 +10,10 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
+    const currentUserId = parseInt(session.user.id);
+
     const data = await prisma.pengguna.findMany({
+      where: { id: { not: currentUserId } },
       orderBy: { dibuat_pada: "desc" },
     });
 
