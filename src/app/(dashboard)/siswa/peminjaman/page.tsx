@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useAlert } from "@/hooks/useAlert";
 
 type Buku = {
   id: number;
@@ -12,22 +13,20 @@ type Buku = {
 };
 
 export default function AjukanPeminjaman() {
+  const { success: alertSuccess, error: alertError } = useAlert();
   const [bukuList, setBukuList] = useState<Buku[]>([]);
   const [loading, setLoading] = useState(true);
-
+ 
   const [bukuId, setBukuId] = useState("");
   const [jumlahPinjam, setJumlahPinjam] = useState("1");
   const [tanggalKembali, setTanggalKembali] = useState("");
   const [catatan, setCatatan] = useState("");
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
   useEffect(() => {
-    fetchBuku();
+    fetchData();
   }, []);
 
-  const fetchBuku = async () => {
+  const fetchData = async () => {
     try {
       const res = await fetch("/api/buku");
       if (res.ok) setBukuList(await res.json());
@@ -38,7 +37,6 @@ export default function AjukanPeminjaman() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(""); setSuccess("");
     
     const jumlah = parseInt(jumlahPinjam) || 1;
     
@@ -56,14 +54,14 @@ export default function AjukanPeminjaman() {
 
       const data = await res.json();
       if (res.ok) {
-        setSuccess("Peminjaman berhasil diajukan dan menunggu persetujuan Petugas.");
+        alertSuccess("Peminjaman berhasil diajukan dan menunggu persetujuan Petugas.");
         setBukuId(""); setJumlahPinjam("1"); setTanggalKembali(""); setCatatan("");
-        fetchBuku(); // Refresh stock
+        fetchData(); // Refresh stock list
       } else {
-        setError(data.error || "Gagal mengajukan peminjaman.");
+        alertError(data.error || "Gagal mengajukan peminjaman.");
       }
     } catch (err) {
-      setError("Terjadi kesalahan sistem.");
+      alertError("Terjadi kesalahan sistem.");
     }
   };
 
@@ -71,15 +69,12 @@ export default function AjukanPeminjaman() {
     <div>
       <h1 className="text-2xl font-bold mb-6">Pengajuan Peminjaman Buku Baru</h1>
 
-      {success && <div className="mb-4 bg-green-50 text-green-700 p-4 rounded-md">{success}</div>}
-      {error && <div className="mb-4 bg-red-50 text-red-700 p-4 rounded-md">{error}</div>}
-
       <div className="bg-white p-6 rounded-lg shadow-sm">
         <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
           <div>
             <label className="block text-sm font-medium text-gray-700">Pilih Buku (Hanya Tersedia)</label>
             <select required value={bukuId} onChange={e => setBukuId(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 border">
-              <option value="">-- Silakan Pilih --</option>
+              <option value="">Pilih Buku</option>
               {bukuList.filter(b => b.stok_tersedia > 0).map(buku => (
                 <option key={buku.id} value={buku.id}>
                   {buku.nama_buku} - {buku.penulis} (Sisa: {buku.stok_tersedia})

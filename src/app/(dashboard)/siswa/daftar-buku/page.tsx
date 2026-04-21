@@ -42,13 +42,13 @@ export default function DaftarBuku() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="bg-gray-100 rounded-2xl h-80 animate-pulse border border-gray-200"></div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div key={n} className="bg-gray-100 rounded-2xl h-64 animate-pulse border border-gray-200"></div>
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {bukuList.map(buku => (
             <div key={buku.id} className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                 {/* Image Section */}
@@ -82,18 +82,17 @@ export default function DaftarBuku() {
                 </div>
 
                 {/* Content Section */}
-                <div className="p-6">
-                    <h3 className="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors duration-200 line-clamp-2 mb-1">
+                <div className="p-4">
+                    <h3 className="font-bold text-sm text-gray-900 group-hover:text-blue-600 transition-colors duration-200 line-clamp-1 mb-1">
                       {buku.nama_buku}
                     </h3>
                     
-                    <p className="text-xs text-gray-600 font-medium mb-3">
-                      <span className="block">Oleh: {buku.penulis}</span>
-                      <span className="block">{buku.penerbit}</span>
+                    <p className="text-[10px] text-gray-600 font-medium mb-2 line-clamp-1">
+                      {buku.penulis} • {buku.penerbit}
                     </p>
                     
-                    <p className="text-sm text-gray-500 line-clamp-2 min-h-[40px] leading-relaxed">
-                        {buku.deskripsi || "Tidak ada deskripsi rinci untuk buku ini. Silakan hubungi admin perpustakaan untuk informasi lebih lanjut."}
+                    <p className="text-xs text-gray-500 line-clamp-2 min-h-[32px] leading-relaxed">
+                        {buku.deskripsi || "Tidak ada deskripsi rinci untuk buku ini."}
                     </p>
                 </div>
             </div>

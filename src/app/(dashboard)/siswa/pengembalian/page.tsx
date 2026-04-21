@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
+import { useAlert } from "@/hooks/useAlert";
 
 type Pembangunan = {
   id: number;
@@ -15,6 +16,7 @@ type Pembangunan = {
 };
 
 export default function PengembalianPeminjam() {
+  const { success, error: alertError } = useAlert();
   const [data, setData] = useState<Pembangunan[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,14 +39,14 @@ export default function PengembalianPeminjam() {
     try {
         const res = await fetch(`/api/pengembalian/${pembId}`, { method: 'POST' });
         if(res.ok) {
-            alert('Pengembalian berhasil diproses. Denda otomatis tercatat jika terlambat.');
+            success('Pengembalian berhasil diproses. Denda otomatis tercatat jika terlambat.');
             fetchData();
         } else {
             const err = await res.json();
-            alert("Gagal: " + err.error);
+            alertError("Gagal: " + err.error);
         }
     } catch(err) {
-        alert("Server Error");
+        alertError("Server Error");
     }
   }
 

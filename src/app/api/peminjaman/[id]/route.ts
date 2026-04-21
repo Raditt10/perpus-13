@@ -32,10 +32,41 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
         updateData.tanggal_kembali_aktual = null;
       }
 
-      const updated = await prisma.peminjaman.update({
+      // Gunakan transaksi untuk memastikan konsistensi antara status peminjaman dan stok buku
+      const updated = await prisma.$transaction(async (tx) => {
+        // 1. Ambil data peminjaman saat ini untuk mengecek status lama dan buku terkait
+        const currentLoan = await tx.peminjaman.findUnique({
+          where: { id: parseInt(params.id) },
+          include: { buku: true }
+        });
+
+        if (!currentLoan) {
+          throw new Error("Peminjaman tidak ditemukan");
+        }
+
+        // 2. Logika Update Stok: Jika status diubah menjadi 'dipinjam'
+        // dan sebelumnya belum berstatus 'dipinjam' (untuk mencegah double decrement)
+        if (status === "dipinjam" && currentLoan.status !== "dipinjam") {
+          // Validasi stok sekali lagi sebelum menyetujui
+          if (currentLoan.buku.stok_tersedia < currentLoan.jumlah_pinjam) {
+            throw new Error(`Stok buku tidak mencukupi. Tersisa: ${currentLoan.buku.stok_tersedia}`);
+          }
+
+          // Kurangi stok_tersedia di tabel buku
+          await tx.buku.update({
+            where: { id: currentLoan.buku_id },
+            data: {
+              stok_tersedia: { decrement: currentLoan.jumlah_pinjam }
+            }
+          });
+        }
+
+        // 3. Update status peminjaman
+        return await tx.peminjaman.update({
           where: { id: parseInt(params.id) },
           data: updateData,
           include: { buku: true, pengguna: true }
+        });
       });
       
       return NextResponse.json(updated);

@@ -24,9 +24,11 @@ export default function Header({ user, onToggleSidebar }: HeaderProps) {
           <span className="sr-only">Buka sidebar</span>
           <Bars3Icon className="h-6 w-6" aria-hidden="true" />
         </button>
-        <span className="badge hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize shadow-inner">
-          Role: {user.role}
-        </span>
+        {user.role !== "peminjam" && (
+          <span className="badge hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize shadow-inner">
+            Role: {user.role}
+          </span>
+        )}
       </div>
 
       <div className="flex items-center space-x-4">
