@@ -3,14 +3,6 @@
 import { useAlert } from "@/hooks/useAlert";
 import { useState } from "react";
 
-/**
- * CONTOH IMPLEMENTASI ALERT COMPONENT
- * 
- * File ini menunjukkan cara menggunakan useAlert hook di berbagai skenario CRUD
- * Copy dan modify sesuai kebutuhan Anda
- */
-
-// ===== CONTOH 1: FORM CREATE =====
 export function FormCreateContoh() {
   const { success, error } = useAlert();
   const [loading, setLoading] = useState(false);
@@ -68,7 +60,7 @@ export function FormCreateContoh() {
   );
 }
 
-// ===== CONTOH 2: BUTTON UPDATE =====
+
 export function ButtonUpdateContoh({ id }: { id: string }) {
   const { success, error } = useAlert();
   const [loading, setLoading] = useState(false);
@@ -106,7 +98,6 @@ export function ButtonUpdateContoh({ id }: { id: string }) {
   );
 }
 
-// ===== CONTOH 3: BUTTON DELETE dengan CONFIRM =====
 export function ButtonDeleteContoh({ id }: { id: string }) {
   const { success, error, warning } = useAlert();
   const [loading, setLoading] = useState(false);
@@ -166,7 +157,6 @@ export function ButtonDeleteContoh({ id }: { id: string }) {
   );
 }
 
-// ===== CONTOH 4: FORM DENGAN MULTIPLE VALIDASI =====
 export function FormWithValidationContoh() {
   const { success, error, info } = useAlert();
   const [loading, setLoading] = useState(false);

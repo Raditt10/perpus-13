@@ -1,5 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
@@ -41,6 +42,37 @@ export const authOptions: NextAuthOptions = {
           role: user.peran,
         };
       }
+    }),
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true,
+      async profile(profile) {
+        // Find or create user from Google profile
+        let user = await prisma.pengguna.findUnique({
+          where: { email: profile.email || "" },
+        });
+
+        if (!user) {
+          // Create new user from Google profile
+          user = await prisma.pengguna.create({
+            data: {
+              email: profile.email || "",
+              nama_lengkap: profile.name || "Google User",
+              kata_sandi: "", // No password for OAuth users
+              peran: "peminjam", // Default role
+              aktif: true,
+            },
+          });
+        }
+
+        return {
+          id: user.id.toString(),
+          email: user.email,
+          name: user.nama_lengkap,
+          role: user.peran,
+        };
+      },
     }),
   ],
   callbacks: {

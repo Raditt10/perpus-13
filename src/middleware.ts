@@ -9,7 +9,9 @@ export default withAuth(
     // Redirect user logged in trying to access login or register page
     if (pathname === "/login" || pathname === "/register") {
       if (token) {
-        return NextResponse.redirect(new URL(`/${token.role}`, req.url));
+        // Redirect ke dashboard sesuai role
+        const redirectPath = token.role === "admin" ? "/admin" : "/siswa/daftar-buku";
+        return NextResponse.redirect(new URL(redirectPath, req.url));
       }
       return NextResponse.next();
     }

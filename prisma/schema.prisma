@@ -1,9 +1,3 @@
-// ============================================================
-// Prisma Schema — Aplikasi Peminjaman Buku Perpus13
-// Database: PostgreSQL (Supabase)
-// Semua tabel & kolom dalam Bahasa Indonesia
-// ============================================================
-
 generator client {
   provider = "prisma-client-js"
 }
