@@ -41,7 +41,7 @@ export default function Sidebar({
       { name: "Persetujuan Peminjaman", href: "/petugas/peminjaman", icon: ClipboardDocumentListIcon },
       { name: "Laporan", href: "/petugas/laporan", icon: ChartBarIcon },
     ],
-    peminjam: [
+    anggota: [
       { name: "Beranda", href: "/siswa", icon: HomeIcon },
       { name: "Katalog Buku", href: "/siswa/daftar-buku", icon: BookOpenIcon },
       { name: "Ajukan Peminjaman", href: "/siswa/peminjaman", icon: DocumentArrowUpIcon },

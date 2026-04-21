@@ -21,7 +21,7 @@ export default withAuth(
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    if (pathname.startsWith("/siswa") && token?.role !== "peminjam") {
+    if (pathname.startsWith("/siswa") && token?.role !== "anggota") {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
@@ -44,5 +44,5 @@ export default withAuth(
 
 // Apply middleware on specific routes
 export const config = {
-  matcher: ["/admin/:path*", "/siswa/:path*", "/login", "/register"],
+  matcher: ["/admin/:path*", "/siswa/:path*"],
 };

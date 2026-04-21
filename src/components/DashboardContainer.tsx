@@ -21,7 +21,7 @@ export default function DashboardContainer({ children, user }: DashboardContaine
     <div className="flex h-screen bg-gray-100 overflow-hidden">
       {/* Sidebar for Desktop & Mobile */}
       <Sidebar 
-        role={user.role || "peminjam"} 
+        role={user.role || "anggota"} 
         isOpen={sidebarOpen} 
         setIsOpen={setSidebarOpen} 
       />

@@ -60,7 +60,7 @@ export const authOptions: NextAuthOptions = {
               email: profile.email || "",
               nama_lengkap: profile.name || "Google User",
               kata_sandi: "", // No password for OAuth users
-              peran: "peminjam", // Default role
+              peran: "anggota", // Default role
               aktif: true,
             },
           });
@@ -76,6 +76,12 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      // Izinkan redirect ke URL internal (callbackUrl)
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      if (url.startsWith(baseUrl)) return url;
+      return `${baseUrl}/siswa/daftar-buku`;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;

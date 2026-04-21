@@ -6,8 +6,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const { id } = await params;
     const session = await getAuthSession();
-    if (!session || session.user.role !== "peminjam") {
-      return NextResponse.json({ error: "Hanya peminjam yang bisa mengembalikan buku" }, { status: 403 });
+    if (!session || session.user.role !== "anggota") {
+      return NextResponse.json({ error: "Hanya anggota yang bisa mengembalikan buku" }, { status: 403 });
     }
 
     const peminjamanId = parseInt(id);

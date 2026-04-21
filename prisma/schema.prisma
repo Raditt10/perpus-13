@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ============================================================
@@ -14,7 +15,7 @@ datasource db {
 enum Peran {
   admin
   petugas
-  peminjam
+  anggota
 }
 
 enum KondisiBuku {
@@ -39,7 +40,7 @@ model Pengguna {
   nama_lengkap  String   @db.VarChar(100)
   email         String   @unique @db.VarChar(100)
   kata_sandi    String   @db.VarChar(255)
-  peran         Peran    @default(peminjam)
+  peran         Peran    @default(anggota)
   no_telepon    String?  @db.VarChar(20)
   alamat        String?  @db.Text
   aktif         Boolean  @default(true)
