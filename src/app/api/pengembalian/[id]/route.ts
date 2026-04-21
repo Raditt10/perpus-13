@@ -7,7 +7,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const session = await getAuthSession();
     if (!session || session.user.role !== "peminjam") {
-      return NextResponse.json({ error: "Hanya peminjam yang bisa kembalikan alat" }, { status: 403 });
+      return NextResponse.json({ error: "Hanya peminjam yang bisa kembalikan buku" }, { status: 403 });
     }
 
     const peminjamanId = parseInt(id);
@@ -23,9 +23,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     // Melakukan proses update biasa
-    // Trigger pada database 'trg_pengembalian_alat' akan secara otomatis:
+    // Trigger pada database 'trg_pengembalian_buku' akan secara otomatis:
     // 1. Menghitung denda 'fn_hitung_denda()'
-    // 2. Mengembalikan jumlah_tersedia stok di tabel Alat
+    // 2. Mengembalikan stok_tersedia stok di tabel Buku
     await prisma.peminjaman.update({
       where: { id: peminjamanId },
       data: {
@@ -36,6 +36,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Gagal mengembalikan alat" }, { status: 500 });
+    return NextResponse.json({ error: error.message || "Gagal mengembalikan buku" }, { status: 500 });
   }
 }

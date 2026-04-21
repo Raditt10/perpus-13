@@ -12,13 +12,13 @@ export async function GET() {
       // Peminjam hanya melihat riwayat pinjamannya sendiri
       data = await prisma.peminjaman.findMany({
         where: { pengguna_id: parseInt(session.user.id) },
-        include: { alat: true, pengguna: true },
+        include: { buku: true, pengguna: true },
         orderBy: { dibuat_pada: "desc" },
       });
     } else {
       // Admin dan Petugas melihat semua
       data = await prisma.peminjaman.findMany({
-        include: { alat: true, pengguna: true },
+        include: { buku: true, pengguna: true },
         orderBy: { dibuat_pada: "desc" },
       });
     }
@@ -37,14 +37,14 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { alat_id, jumlah_pinjam, tanggal_kembali_rencana, catatan } = body;
+    const { buku_id, jumlah_pinjam, tanggal_kembali_rencana, catatan } = body;
     const tanggal_pinjam = new Date().toISOString().split('T')[0]; // Hari ini YYYY-MM-DD
     const tgl_kembali = new Date(tanggal_kembali_rencana).toISOString().split('T')[0];
 
     // Memanggil Stored Procedure PostgreSQL via Prisma Raw Query
     await prisma.$executeRaw`CALL sp_ajukan_peminjaman(
       ${parseInt(session.user.id)}::int, 
-      ${parseInt(alat_id)}::int, 
+      ${parseInt(buku_id)}::int, 
       ${parseInt(jumlah_pinjam)}::int, 
       ${tanggal_pinjam}::date, 
       ${tgl_kembali}::date, 
@@ -59,10 +59,10 @@ export async function POST(req: Request) {
     if (error.message) {
       const msg = error.message;
       // Extract pesan dari ERROR: [message]
-      if (msg.includes("Stok alat tidak mencukupi")) {
+      if (msg.includes("Stok buku tidak mencukupi")) {
         const match = msg.match(/Terisa:\s*(\d+)/);
         const remaining = match ? match[1] : "0";
-        errorMessage = `Stok alat tidak mencukupi. Sisa stok hanya ${remaining} unit.`;
+        errorMessage = `Stok buku tidak mencukupi. Sisa stok hanya ${remaining} unit.`;
       } else if (msg.includes("tanggal kembali")) {
         errorMessage = "Tanggal pengembalian harus di masa depan.";
       } else if (msg.includes("ERROR:")) {

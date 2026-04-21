@@ -6,7 +6,7 @@ import { id } from "date-fns/locale";
 
 type LaporanRiwayat = {
   id: number;
-  alat: { nama_alat: string };
+  buku: { nama_buku: string };
   pengguna: { nama_lengkap: string };
   jumlah_pinjam: number;
   tanggal_pinjam: string;
@@ -96,7 +96,7 @@ export default function CetakLaporan() {
                             <tr key={row.id}>
                                 <td className="border border-gray-300 px-4 py-2 text-sm">{row.id}</td>
                                 <td className="border border-gray-300 px-4 py-2 text-sm font-medium">{row.pengguna?.nama_lengkap}</td>
-                                <td className="border border-gray-300 px-4 py-2 text-sm">{row.alat?.nama_alat} <span className="font-bold text-xs">(x{row.jumlah_pinjam})</span></td>
+                                <td className="border border-gray-300 px-4 py-2 text-sm">{row.buku?.nama_buku} <span className="font-bold text-xs">(x{row.jumlah_pinjam})</span></td>
                                 <td className="border border-gray-300 px-4 py-2 text-sm">
                                     {row.tanggal_kembali_aktual ? format(new Date(row.tanggal_kembali_aktual), "dd/MM/yyyy") : format(new Date(row.tanggal_pinjam), "dd/MM/yyyy")}
                                 </td>

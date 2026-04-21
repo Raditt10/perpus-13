@@ -21,7 +21,7 @@ export default function Sidebar({ role }: { role: string }) {
       { name: "Beranda", href: "/admin", icon: HomeIcon },
       { name: "Kelola Pengguna", href: "/admin/pengguna", icon: UsersIcon },
       { name: "Kelola Kategori", href: "/admin/kategori", icon: TagIcon },
-      { name: "Kelola Alat", href: "/admin/alat", icon: CubeIcon },
+      { name: "Kelola Buku", href: "/admin/buku", icon: CubeIcon },
       { name: "Riwayat Peminjaman", href: "/admin/peminjaman", icon: ClipboardDocumentListIcon },
       { name: "Log Aktivitas", href: "/admin/log-aktivitas", icon: ChartBarIcon },
     ],
@@ -33,7 +33,7 @@ export default function Sidebar({ role }: { role: string }) {
     ],
     peminjam: [
       { name: "Beranda", href: "/peminjam", icon: HomeIcon },
-      { name: "Daftar Alat", href: "/peminjam/daftar-alat", icon: CubeIcon },
+      { name: "Daftar Buku", href: "/peminjam/daftar-buku", icon: CubeIcon },
       { name: "Peminjaman Saya", href: "/peminjam/peminjaman", icon: DocumentArrowUpIcon },
       { name: "Riwayat Peminjaman", href: "/peminjam/riwayat", icon: ClipboardDocumentListIcon },
       { name: "Status Pengembalian", href: "/peminjam/pengembalian", icon: DocumentArrowDownIcon },

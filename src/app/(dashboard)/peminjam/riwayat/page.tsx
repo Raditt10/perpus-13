@@ -7,7 +7,7 @@ import { useAlert } from "@/hooks/useAlert";
 
 type Peminjaman = {
   id: number;
-  alat: { nama_alat: string };
+  buku: { nama_buku: string };
   jumlah_pinjam: number;
   tanggal_pinjam: string;
   tanggal_kembali_rencana: string;
@@ -117,7 +117,7 @@ export default function RiwayatPeminjamPeminjam() {
                       {idx + 1}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
-                      {row.alat?.nama_alat}
+                      {row.buku?.nama_buku}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                       {row.jumlah_pinjam}

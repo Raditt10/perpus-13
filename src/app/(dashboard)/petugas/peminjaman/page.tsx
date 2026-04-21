@@ -8,7 +8,7 @@ import { useAlert } from "@/hooks/useAlert";
 
 type Peminjaman = {
   id: number;
-  alat: { nama_alat: string };
+  buku: { nama_buku: string };
   pengguna: { nama_lengkap: string; email: string };
   jumlah_pinjam: number;
   tanggal_pinjam: string;
@@ -100,7 +100,7 @@ export default function PersetujuanPetugas() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Persetujuan Peminjaman Alat</h1>
+      <h1 className="text-2xl font-bold mb-6">Persetujuan Peminjaman Buku</h1>
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         {loading ? (
@@ -129,7 +129,7 @@ export default function PersetujuanPetugas() {
                         <div className="text-sm text-gray-500">{row.pengguna?.email}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-medium text-gray-900">{row.alat?.nama_alat}</div>
+                        <div className="font-medium text-gray-900">{row.buku?.nama_buku}</div>
                         <div className="text-xs text-gray-500">Qty: {row.jumlah_pinjam}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

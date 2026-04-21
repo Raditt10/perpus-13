@@ -36,7 +36,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       const updated = await prisma.peminjaman.update({
           where: { id: parseInt(params.id) },
           data: updateData,
-          include: { alat: true, pengguna: true }
+          include: { buku: true, pengguna: true }
       });
       
       return NextResponse.json(updated);

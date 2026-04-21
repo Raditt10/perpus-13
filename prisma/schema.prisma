@@ -1,5 +1,5 @@
 // ============================================================
-// Prisma Schema — Aplikasi Peminjaman Alat Gudang Sekolah
+// Prisma Schema — Aplikasi Peminjaman Buku Gudang Sekolah
 // Database: PostgreSQL (Supabase)
 // Semua tabel & kolom dalam Bahasa Indonesia
 // ============================================================
@@ -23,7 +23,7 @@ enum Peran {
   peminjam
 }
 
-enum KondisiAlat {
+enum KondisiBuku {
   baik
   rusak_ringan
   rusak_berat
@@ -61,9 +61,9 @@ model Pengguna {
 }
 
 // ============================================================
-// TABEL: kategori_alat
+// TABEL: kategori_buku
 // ============================================================
-model KategoriAlat {
+model KategoriBuku {
   id              Int      @id @default(autoincrement())
   nama_kategori   String   @unique @db.VarChar(100)
   deskripsi       String?  @db.Text
@@ -71,41 +71,41 @@ model KategoriAlat {
   diperbarui_pada DateTime @default(now()) @updatedAt
 
   // Relasi
-  alat Alat[]
+  buku Buku[]
 
-  @@map("kategori_alat")
+  @@map("kategori_buku")
 }
 
 // ============================================================
-// TABEL: alat
+// TABEL: buku
 // ============================================================
-model Alat {
-  id                  Int         @id @default(autoincrement())
-  nama_alat           String      @db.VarChar(100)
-  kategori_id         Int
-  jumlah_total        Int         @default(1)
-  jumlah_tersedia     Int         @default(1)
-  kondisi             KondisiAlat @default(baik)
-  lokasi_penyimpanan  String?     @db.VarChar(100)
-  deskripsi           String?     @db.Text
-  foto_url            String?     @db.VarChar(255)
-  dibuat_pada         DateTime    @default(now())
-  diperbarui_pada     DateTime    @default(now()) @updatedAt
+model Buku {
+  id              Int      @id @default(autoincrement())
+  nama_buku       String   @db.VarChar(150)
+  penulis         String   @db.VarChar(100)
+  penerbit        String   @db.VarChar(100)
+  isbn            String?  @unique @db.VarChar(20)
+  tahun_terbit    Int
+  kategori_id     Int
+  stok_total      Int      @default(1)
+  stok_tersedia   Int      @default(1)
+  jumlah_halaman  Int?
+  kondisi         KondisiBuku @default(baik)
+  deskripsi       String?  @db.Text
+  foto_url        String?  @db.VarChar(255)
+  dibuat_pada     DateTime @default(now())
+  diperbarui_pada DateTime @default(now()) @updatedAt
 
   // Relasi
-  kategori   KategoriAlat @relation(fields: [kategori_id], references: [id], onDelete: Cascade)
+  kategori   KategoriBuku @relation(fields: [kategori_id], references: [id], onDelete: Cascade)
   peminjaman Peminjaman[]
 
-  @@map("alat")
+  @@map("buku")
 }
 
 // ============================================================
 // TABEL: peminjaman
-// ============================================================
-model Peminjaman {
-  id                      Int               @id @default(autoincrement())
-  pengguna_id             Int
-  alat_id                 Int
+//buku_id                 Int
   jumlah_pinjam           Int               @default(1)
   tanggal_pinjam          DateTime          @db.Date
   tanggal_kembali_rencana DateTime          @db.Date
@@ -116,6 +116,10 @@ model Peminjaman {
   disetujui_oleh          Int?
   dibuat_pada             DateTime          @default(now())
   diperbarui_pada         DateTime          @default(now()) @updatedAt
+
+  // Relasi
+  pengguna  Pengguna @relation("PeminjamRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)
+  buku      Buku     @relation(fields: [buku@default(now()) @updatedAt
 
   // Relasi
   pengguna  Pengguna @relation("PeminjamRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)

@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         status: "dipinjam",
         disetujui_oleh: petugasId
       },
-      include: { alat: true, pengguna: true }
+      include: { buku: true, pengguna: true }
     });
 
     return NextResponse.json(updated);
@@ -31,10 +31,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (error.message) {
       const msg = error.message;
       // Extract pesan dari ERROR: [message]
-      if (msg.includes("Stok alat tidak mencukupi")) {
+      if (msg.includes("Stok buku tidak mencukupi")) {
         const match = msg.match(/Terisa:\s*(\d+)/);
         const remaining = match ? match[1] : "0";
-        errorMessage = `Stok alat tidak mencukupi. Sisa stok hanya ${remaining} unit.`;
+        errorMessage = `Stok buku tidak mencukupi. Sisa stok hanya ${remaining} unit.`;
       } else if (msg.includes("sudah disetujui")) {
         errorMessage = "Peminjaman ini sudah disetujui sebelumnya.";
       } else if (msg.includes("ERROR:")) {

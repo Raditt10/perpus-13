@@ -6,7 +6,7 @@ import { id } from "date-fns/locale";
 
 type Pembangunan = {
   id: number;
-  alat: { nama_alat: string };
+  buku: { nama_buku: string };
   jumlah_pinjam: number;
   tanggal_pinjam: string;
   tanggal_kembali_rencana: string;
@@ -83,7 +83,7 @@ export default function PengembalianPeminjam() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {data.map((row) => (
                   <tr key={row.id}>
-                    <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{row.alat?.nama_alat}</td>
+                    <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{row.buku?.nama_buku}</td>
                     <td className="px-6 py-4 whitespace-nowrap">{row.jumlah_pinjam}</td>
                     <td className="px-6 py-4 whitespace-nowrap">{format(new Date(row.tanggal_pinjam), "dd MMM yyyy", { locale: id })}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-red-600 font-medium">{format(new Date(row.tanggal_kembali_rencana), "dd MMM yyyy", { locale: id })}</td>
