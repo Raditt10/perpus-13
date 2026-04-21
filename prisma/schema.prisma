@@ -1,5 +1,5 @@
 // ============================================================
-// Prisma Schema — Aplikasi Peminjaman Buku Gudang Sekolah
+// Prisma Schema — Aplikasi Peminjaman Buku Perpus13
 // Database: PostgreSQL (Supabase)
 // Semua tabel & kolom dalam Bahasa Indonesia
 // ============================================================
@@ -53,8 +53,8 @@ model Pengguna {
   diperbarui_pada DateTime @default(now()) @updatedAt
 
   // Relasi
-  peminjaman        Peminjaman[]    @relation("PeminjamRelasi")
-  persetujuan       Peminjaman[]    @relation("PetugasRelasi")
+  peminjaman        Peminjaman[]    @relation("SiswaRelasi")
+  persetujuan       Peminjaman[]    @relation("AdminRelasi")
   log_aktivitas     LogAktivitas[]
 
   @@map("pengguna")
@@ -105,7 +105,11 @@ model Buku {
 
 // ============================================================
 // TABEL: peminjaman
-//buku_id                 Int
+// ============================================================
+model Peminjaman {
+  id                      Int               @id @default(autoincrement())
+  pengguna_id             Int
+  buku_id                 Int
   jumlah_pinjam           Int               @default(1)
   tanggal_pinjam          DateTime          @db.Date
   tanggal_kembali_rencana DateTime          @db.Date
@@ -118,13 +122,9 @@ model Buku {
   diperbarui_pada         DateTime          @default(now()) @updatedAt
 
   // Relasi
-  pengguna  Pengguna @relation("PeminjamRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)
-  buku      Buku     @relation(fields: [buku@default(now()) @updatedAt
-
-  // Relasi
-  pengguna  Pengguna @relation("PeminjamRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)
-  alat      Alat     @relation(fields: [alat_id], references: [id], onDelete: Cascade)
-  petugas   Pengguna? @relation("PetugasRelasi", fields: [disetujui_oleh], references: [id], onDelete: SetNull)
+  pengguna  Pengguna @relation("SiswaRelasi", fields: [pengguna_id], references: [id], onDelete: Cascade)
+  buku      Buku     @relation(fields: [buku_id], references: [id], onDelete: Cascade)
+  admin     Pengguna? @relation("AdminRelasi", fields: [disetujui_oleh], references: [id], onDelete: SetNull)
 
   @@map("peminjaman")
 }

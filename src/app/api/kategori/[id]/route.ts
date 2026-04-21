@@ -9,7 +9,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (!session || session.user.role !== "admin") return NextResponse.json({}, { status: 403 });
 
     const body = await req.json();
-    const updated = await prisma.kategoriAlat.update({
+    const updated = await prisma.kategoriBuku.update({
       where: { id: parseInt(params.id) },
       data: {
           nama_kategori: body.nama_kategori,
@@ -28,11 +28,11 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
       const session = await getAuthSession();
       if (!session || session.user.role !== "admin") return NextResponse.json({}, { status: 403 });
       
-      await prisma.kategoriAlat.delete({
+      await prisma.kategoriBuku.delete({
           where: { id: parseInt(params.id) }
       });
       return NextResponse.json({ success: true });
     } catch (error) {
-      return NextResponse.json({ error: "Gagal menghapus kategori (hapus dulu alat yang berkaitan)" }, { status: 500 });
+      return NextResponse.json({ error: "Gagal menghapus kategori (hapus dulu buku yang berkaitan)" }, { status: 500 });
     }
 }

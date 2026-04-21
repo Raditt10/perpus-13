@@ -6,7 +6,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     try {
       const params = await context.params;
       const session = await getAuthSession();
-      if (!session || (session.user.role !== "admin" && session.user.role !== "petugas")) {
+      if (!session || session.user.role !== "admin") {
         return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
       }
       
@@ -25,7 +25,6 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       // Update data: jika status jadi "dikembalikan", set tanggal_kembali_aktual hari ini
       const updateData: any = { status };
       if (status === "dikembalikan") {
-        // Set ke hari ini (format lokal, tanpa timezone offset issues)
         const today = new Date();
         const localDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         updateData.tanggal_kembali_aktual = localDate;
@@ -42,7 +41,6 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       return NextResponse.json(updated);
     } catch (error: any) {
       console.error("PUT peminjaman error:", error);
-      // Don't expose internal error messages to client
       return NextResponse.json({ error: "Gagal mengupdate status peminjaman" }, { status: 500 });
     }
 }

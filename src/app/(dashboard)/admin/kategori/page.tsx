@@ -112,7 +112,7 @@ export default function KategoriPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Kelola Kategori Alat</h1>
+      <h1 className="text-2xl font-bold mb-6">Kelola Kategori Buku</h1>
 
       <div className="bg-white p-6 rounded-lg shadow-sm mb-8 relative border border-gray-100">
         {editId && <div className="absolute top-0 left-0 w-full h-1 bg-yellow-400 rounded-t-lg"></div>}
@@ -176,7 +176,7 @@ export default function KategoriPage() {
       <DeleteConfirmation
         isOpen={deleteConfirm !== null}
         title="Hapus Kategori?"
-        message="Kategori ini akan dihapus secara permanen. Pastikan tidak ada alat yang menggunakan kategori ini sebelum menghapus."
+        message="Kategori ini akan dihapus secara permanen. Pastikan tidak ada buku yang menggunakan kategori ini sebelum menghapus."
         itemName={deleteConfirm?.name}
         isLoading={isDeleting}
         onConfirm={handleDeleteConfirm}

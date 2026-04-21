@@ -10,8 +10,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Gudang13",
-  description: "Manajemen Inventaris Gudang13",
+  title: "Perpus13",
+  description: "Sistem Peminjaman Buku Perpustakaan Sekolah",
 };
 
 export default function RootLayout({

@@ -36,8 +36,8 @@ export default function DaftarBuku() {
     <div className="max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Katalog Buku Gudang</h1>
-          <p className="text-gray-500 mt-1 text-sm font-medium">Temukan dan pinjam buku sekolah dengan mudah</p>
+          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Katalog Buku Perpustakaan</h1>
+          <p className="text-gray-500 mt-1 text-sm font-medium">Temukan dan pinjam buku perpustakaan dengan mudah</p>
         </div>
       </div>
 
@@ -93,7 +93,7 @@ export default function DaftarBuku() {
                     </p>
                     
                     <p className="text-sm text-gray-500 line-clamp-2 min-h-[40px] leading-relaxed">
-                        {buku.deskripsi || "Tidak ada deskripsi rinci untuk buku ini. Silakan hubungi petugas gudang untuk informasi lebih lanjut."}
+                        {buku.deskripsi || "Tidak ada deskripsi rinci untuk buku ini. Silakan hubungi admin perpustakaan untuk informasi lebih lanjut."}
                     </p>
                 </div>
             </div>

@@ -19,11 +19,7 @@ export default withAuth(
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    if (pathname.startsWith("/petugas") && token?.role !== "petugas") {
-      return NextResponse.redirect(new URL("/login", req.url));
-    }
-
-    if (pathname.startsWith("/peminjam") && token?.role !== "peminjam") {
+    if (pathname.startsWith("/siswa") && token?.role !== "siswa") {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
@@ -32,11 +28,9 @@ export default withAuth(
   {
     callbacks: {
       authorized: ({ req, token }) => {
-        // Hanya route di bawah ini yang diproteksi, sisanya public atau di-handle spesifik
         if (
           req.nextUrl.pathname.startsWith("/admin") ||
-          req.nextUrl.pathname.startsWith("/petugas") ||
-          req.nextUrl.pathname.startsWith("/peminjam")
+          req.nextUrl.pathname.startsWith("/siswa")
         ) {
           return !!token;
         }
@@ -48,5 +42,5 @@ export default withAuth(
 
 // Apply middleware on specific routes
 export const config = {
-  matcher: ["/admin/:path*", "/petugas/:path*", "/peminjam/:path*", "/login", "/register"],
+  matcher: ["/admin/:path*", "/siswa/:path*", "/login", "/register"],
 };

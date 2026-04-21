@@ -45,8 +45,8 @@ export default function CetakLaporan() {
       {/* Tampilan Kontrol (Disembunyikan saat di-print) */}
       <div className="print:hidden mb-6 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
         <div>
-           <h1 className="text-2xl font-bold">Laporan Pengembalian & Denda</h1>
-           <p className="text-gray-500 text-sm mt-1">Cetak rekapitulasi data peminjaman alat Gudang 13.</p>
+           <h1 className="text-2xl font-bold">Laporan Peminjaman & Denda</h1>
+           <p className="text-gray-500 text-sm mt-1">Cetak rekapitulasi data peminjaman buku Perpus13.</p>
         </div>
         <div className="flex space-x-2">
             <select 
@@ -71,8 +71,8 @@ export default function CetakLaporan() {
       {/* Lembar Laporan Cetak */}
       <div className="bg-white p-8 rounded-lg shadow-sm w-full print:shadow-none print:p-0">
          <div className="text-center mb-8 border-b-2 border-gray-800 pb-4">
-             <h2 className="text-2xl font-bold uppercase tracking-wider">Laporan Peminjaman Alat</h2>
-             <p className="text-lg font-semibold">Gudang 13 Sekolah</p>
+             <h2 className="text-2xl font-bold uppercase tracking-wider">Laporan Peminjaman Buku</h2>
+             <p className="text-lg font-semibold">Perpustakaan Perpus13</p>
              <p className="text-sm text-gray-500 mt-2">Dicetak pada: {format(new Date(), "dd MMMM yyyy HH:mm", { locale: id })}</p>
          </div>
 
@@ -84,9 +84,9 @@ export default function CetakLaporan() {
                     <thead>
                         <tr className="bg-gray-100 print:bg-gray-200">
                             <th className="border border-gray-300 px-4 py-2 text-sm">ID</th>
-                            <th className="border border-gray-300 px-4 py-2 text-sm">Nama Peminjam</th>
-                            <th className="border border-gray-300 px-4 py-2 text-sm">Nama Alat (Jml)</th>
-                            <th className="border border-gray-300 px-4 py-2 text-sm">Tgl Masuk/Ambil</th>
+                            <th className="border border-gray-300 px-4 py-2 text-sm">Nama Siswa</th>
+                            <th className="border border-gray-300 px-4 py-2 text-sm">Judul Buku (Jml)</th>
+                            <th className="border border-gray-300 px-4 py-2 text-sm">Tgl Pinjam/Kembali</th>
                             <th className="border border-gray-300 px-4 py-2 text-sm">Status</th>
                             <th className="border border-gray-300 px-4 py-2 text-sm text-right">Denda</th>
                         </tr>
@@ -105,11 +105,11 @@ export default function CetakLaporan() {
                             </tr>
                         ))}
                         {currentData.length === 0 && (
-                            <tr><td colSpan={6} className="border border-gray-300 px-4 py-4 text-center">Tidak ada data untuk rentang/kriteria terpilih.</td></tr>
+                            <tr><td colSpan={6} className="border border-gray-300 px-4 py-4 text-center">Tidak ada data untuk kriteria terpilih.</td></tr>
                         )}
                         {currentData.length > 0 && (
                             <tr className="bg-gray-50 print:bg-gray-100 font-bold">
-                                <td colSpan={5} className="border border-gray-300 px-4 py-3 text-right">Total Pemasukan Denda Keterlambatan: </td>
+                                <td colSpan={5} className="border border-gray-300 px-4 py-3 text-right">Total Denda Keterlambatan: </td>
                                 <td className="border border-gray-300 px-4 py-3 text-right text-red-600">Rp {totalDenda.toLocaleString('id-ID')}</td>
                             </tr>
                         )}
@@ -117,7 +117,7 @@ export default function CetakLaporan() {
                 </table>
                 <div className="mt-16 flex justify-end print:block print:w-full">
                     <div className="w-48 text-center print:float-right">
-                        <p className="mb-16">Petugas Gudang,</p>
+                        <p className="mb-16">Admin Perpustakaan,</p>
                         <p className="border-b border-gray-400 font-medium">(_______________________)</p>
                     </div>
                 </div>

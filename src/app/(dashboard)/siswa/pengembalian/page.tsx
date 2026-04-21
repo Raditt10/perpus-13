@@ -32,7 +32,7 @@ export default function PengembalianPeminjam() {
   };
 
   const handleReturn = async (pembId: number) => {
-    if(!confirm("Anda yakin ingin memulangkan alat ini sekarang?")) return;
+    if(!confirm("Anda yakin ingin mengembalikan buku ini sekarang?")) return;
 
     try {
         const res = await fetch(`/api/pengembalian/${pembId}`, { method: 'POST' });
@@ -71,7 +71,7 @@ export default function PengembalianPeminjam() {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Barang</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Buku</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jml</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tgl Pinjam</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Deadline</th>

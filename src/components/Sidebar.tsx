@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { 
   HomeIcon, 
   UsersIcon, 
-  CubeIcon, 
+  BookOpenIcon, 
   TagIcon, 
   ClipboardDocumentListIcon,
-  DocumentArrowDownIcon,
   DocumentArrowUpIcon,
+  DocumentArrowDownIcon,
   ChartBarIcon
 } from "@heroicons/react/24/outline";
 
@@ -21,22 +21,17 @@ export default function Sidebar({ role }: { role: string }) {
       { name: "Beranda", href: "/admin", icon: HomeIcon },
       { name: "Kelola Pengguna", href: "/admin/pengguna", icon: UsersIcon },
       { name: "Kelola Kategori", href: "/admin/kategori", icon: TagIcon },
-      { name: "Kelola Buku", href: "/admin/buku", icon: CubeIcon },
-      { name: "Riwayat Peminjaman", href: "/admin/peminjaman", icon: ClipboardDocumentListIcon },
+      { name: "Kelola Buku", href: "/admin/buku", icon: BookOpenIcon },
+      { name: "Persetujuan Peminjaman", href: "/admin/peminjaman", icon: ClipboardDocumentListIcon },
+      { name: "Laporan", href: "/admin/laporan", icon: ChartBarIcon },
       { name: "Log Aktivitas", href: "/admin/log-aktivitas", icon: ChartBarIcon },
     ],
-    petugas: [
-      { name: "Beranda", href: "/petugas", icon: HomeIcon },
-      { name: "Persetujuan Peminjaman", href: "/petugas/peminjaman", icon: DocumentArrowUpIcon },
-      { name: "Riwayat Peminjaman", href: "/petugas/pengembalian", icon: ClipboardDocumentListIcon },
-      { name: "Laporan", href: "/petugas/laporan", icon: ChartBarIcon },
-    ],
-    peminjam: [
-      { name: "Beranda", href: "/peminjam", icon: HomeIcon },
-      { name: "Daftar Buku", href: "/peminjam/daftar-buku", icon: CubeIcon },
-      { name: "Peminjaman Saya", href: "/peminjam/peminjaman", icon: DocumentArrowUpIcon },
-      { name: "Riwayat Peminjaman", href: "/peminjam/riwayat", icon: ClipboardDocumentListIcon },
-      { name: "Status Pengembalian", href: "/peminjam/pengembalian", icon: DocumentArrowDownIcon },
+    siswa: [
+      { name: "Beranda", href: "/siswa", icon: HomeIcon },
+      { name: "Katalog Buku", href: "/siswa/daftar-buku", icon: BookOpenIcon },
+      { name: "Ajukan Peminjaman", href: "/siswa/peminjaman", icon: DocumentArrowUpIcon },
+      { name: "Riwayat Peminjaman", href: "/siswa/riwayat", icon: ClipboardDocumentListIcon },
+      { name: "Pengembalian", href: "/siswa/pengembalian", icon: DocumentArrowDownIcon },
     ]
   };
 
@@ -45,7 +40,7 @@ export default function Sidebar({ role }: { role: string }) {
   return (
     <div className="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col h-full shadow-sm">
       <div className="h-16 flex items-center px-6 border-b border-gray-200">
-        <h1 className="text-xl font-bold font-serif italic text-blue-700 tracking-tight">Gudang13</h1>
+        <h1 className="text-xl font-bold font-serif italic text-blue-700 tracking-tight">Perpus13</h1>
       </div>
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
         {navs.map((item) => {

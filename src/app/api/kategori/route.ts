@@ -9,7 +9,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    const data = await prisma.kategoriAlat.findMany({
+    const data = await prisma.kategoriBuku.findMany({
       orderBy: { dibuat_pada: "desc" },
     });
 
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { nama_kategori, deskripsi } = body;
 
-    const newKategori = await prisma.kategoriAlat.create({
+    const newKategori = await prisma.kategoriBuku.create({
       data: {
         nama_kategori,
         deskripsi,

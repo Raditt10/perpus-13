@@ -8,15 +8,15 @@ export async function GET() {
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     let data;
-    if (session.user.role === "peminjam") {
-      // Peminjam hanya melihat riwayat pinjamannya sendiri
+    if (session.user.role === "siswa") {
+      // Siswa hanya melihat riwayat pinjamannya sendiri
       data = await prisma.peminjaman.findMany({
         where: { pengguna_id: parseInt(session.user.id) },
         include: { buku: true, pengguna: true },
         orderBy: { dibuat_pada: "desc" },
       });
     } else {
-      // Admin dan Petugas melihat semua
+      // Admin melihat semua
       data = await prisma.peminjaman.findMany({
         include: { buku: true, pengguna: true },
         orderBy: { dibuat_pada: "desc" },
@@ -32,8 +32,8 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const session = await getAuthSession();
-    if (!session || session.user.role !== "peminjam") {
-      return NextResponse.json({ error: "Hanya peminjam yang dapat mengajukan" }, { status: 403 });
+    if (!session || session.user.role !== "siswa") {
+      return NextResponse.json({ error: "Hanya siswa yang dapat mengajukan peminjaman" }, { status: 403 });
     }
 
     const body = await req.json();

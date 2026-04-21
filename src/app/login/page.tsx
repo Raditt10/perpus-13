@@ -42,7 +42,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-lg shadow-md border border-gray-100">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Gudang 13
+            Perpus13
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
             Silakan masuk dengan akun Anda
@@ -103,13 +103,12 @@ export default function LoginPage() {
                 </Link>
              </p>
              <details className="text-xs text-gray-500 text-center cursor-pointer w-full">
-                <summary className="hover:text-gray-700">Lihat Akun Demo (Untuk Pengujian)</summary>
-                <ul className="text-xs text-gray-400 mt-2 list-disc list-inside space-y-1 bg-gray-50 p-2 rounded text-left">
-                   <li>Admin: admin@smk.id</li>
-                   <li>Petugas: petugas@smk.id</li>
-                   <li>Peminjam: peminjam@smk.id</li>
-                   <li className="list-none mt-1 italic text-gray-500">Sandi semua akun: password123</li>
-                </ul>
+                 <summary className="hover:text-gray-700">Lihat Akun Demo (Untuk Pengujian)</summary>
+                 <ul className="text-xs text-gray-400 mt-2 list-disc list-inside space-y-1 bg-gray-50 p-2 rounded text-left">
+                    <li>Admin: admin@smk.id</li>
+                    <li>Siswa: siswa@smk.id</li>
+                    <li className="list-none mt-1 italic text-gray-500">Sandi semua akun: password123</li>
+                 </ul>
              </details>
           </div>
         </form>

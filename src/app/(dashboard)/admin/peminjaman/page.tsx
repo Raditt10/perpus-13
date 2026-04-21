@@ -9,10 +9,11 @@ import DeleteConfirmation from "@/components/DeleteConfirmation";
 
 type Peminjaman = {
   id: number;
-  alat: { nama_alat: string };
+  buku: { nama_buku: string };
   pengguna: { nama_lengkap: string; email: string };
   jumlah_pinjam: number;
   tanggal_pinjam: string;
+  tanggal_kembali_rencana: string;
   status: string;
   denda: number;
 };
@@ -31,8 +32,16 @@ export default function RiwayatPeminjamanAdmin() {
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; peminjamanId: number } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Filter
+  const [filterStatus, setFilterStatus] = useState("all");
+
   useEffect(() => {
     fetchData();
+    // Auto-refresh setiap 3 detik
+    const interval = setInterval(() => {
+      fetchData();
+    }, 3000);
+    return () => clearInterval(interval);
   }, []);
 
   const fetchData = async () => {
@@ -121,9 +130,28 @@ export default function RiwayatPeminjamanAdmin() {
     setNewStatus("");
   };
 
+  const filteredData = filterStatus === "all" ? data : data.filter(d => d.status === filterStatus);
+
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Seluruh Riwayat Peminjaman Database</h1>
+      <h1 className="text-2xl font-bold mb-6">Kelola Peminjaman Buku</h1>
+
+      {/* Filter */}
+      <div className="bg-white p-4 rounded-lg shadow-sm mb-6 border border-gray-100">
+        <label className="block text-sm font-medium text-gray-700 mb-2">Filter Status</label>
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="w-full md:w-64 rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="all">Semua Status</option>
+          <option value="menunggu">Menunggu Persetujuan</option>
+          <option value="disetujui">Disetujui</option>
+          <option value="dipinjam">Sedang Dipinjam</option>
+          <option value="dikembalikan">Sudah Dikembalikan</option>
+          <option value="ditolak">Ditolak</option>
+        </select>
+      </div>
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         {loading ? (
@@ -134,16 +162,17 @@ export default function RiwayatPeminjamanAdmin() {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Peminjam</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barang</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Siswa</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Buku</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Pinjam</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Denda</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Denda</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {data.map((row) => (
+                {filteredData.map((row) => (
                   <tr key={row.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">#{row.id}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -151,11 +180,14 @@ export default function RiwayatPeminjamanAdmin() {
                         <div className="text-sm text-gray-500">{row.pengguna?.email}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-medium text-gray-900">{row.alat?.nama_alat}</div>
+                        <div className="font-medium text-gray-900">{row.buku?.nama_buku}</div>
                         <div className="text-xs text-gray-500">Qty: {row.jumlah_pinjam}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {format(new Date(row.tanggal_pinjam), "dd MMMM yyyy", { locale: id })}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {format(new Date(row.tanggal_kembali_rencana), "dd MMMM yyyy", { locale: id })}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
                       Rp {row.denda.toLocaleString('id-ID')}
@@ -215,8 +247,8 @@ export default function RiwayatPeminjamanAdmin() {
                     </td>
                   </tr>
                 ))}
-                {data.length === 0 && (
-                  <tr><td colSpan={7} className="px-6 py-4 text-center text-gray-500">Belum ada riwayat peminjaman di sistem ini.</td></tr>
+                {filteredData.length === 0 && (
+                  <tr><td colSpan={8} className="px-6 py-4 text-center text-gray-500">Belum ada riwayat peminjaman.</td></tr>
                 )}
               </tbody>
             </table>
@@ -228,7 +260,7 @@ export default function RiwayatPeminjamanAdmin() {
       <DeleteConfirmation
         isOpen={deleteConfirm !== null}
         title="Hapus Riwayat Peminjaman?"
-        message="Riwayat peminjaman ini akan dihapus secara permanen. PERINGATAN: Ini dapat merusak jejak logistik dan audit trail sistem."
+        message="Riwayat peminjaman ini akan dihapus secara permanen."
         itemName={`Riwayat Peminjaman #${deleteConfirm?.peminjamanId}`}
         isLoading={isDeleting}
         onConfirm={handleDeleteConfirm}

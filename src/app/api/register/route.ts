@@ -19,7 +19,7 @@ export async function POST(req: Request) {
         nama_lengkap,
         email,
         kata_sandi: hashedPassword,
-        peran: "peminjam", // Akun yang mendaftar manual selalu menjadi Peminjam
+        peran: "peminjam", // Peminjam yang mendaftar otomatis menjadi anggota perpustakaan
         aktif: true,
       },
     });

@@ -46,7 +46,7 @@ export default function RegisterPage() {
             Daftar Akun Baru
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Buat akun untuk meminjam alat Gudang 13
+            Buat akun siswa untuk meminjam buku di Perpus13
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleRegister}>

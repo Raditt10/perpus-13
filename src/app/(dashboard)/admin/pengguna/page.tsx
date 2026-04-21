@@ -23,7 +23,7 @@ export default function PenggunaPage() {
   const [nama_lengkap, setNamaLengkap] = useState("");
   const [email, setEmail] = useState("");
   const [kata_sandi, setKataSandi] = useState("");
-  const [peran, setPeran] = useState("peminjam");
+  const [peran, setPeran] = useState("siswa");
   const [aktif, setAktif] = useState(true);
   
   // Delete confirmation states
@@ -64,7 +64,7 @@ export default function PenggunaPage() {
     setNamaLengkap("");
     setEmail("");
     setKataSandi("");
-    setPeran("peminjam");
+    setPeran("siswa");
     setAktif(true);
   };
 
@@ -150,8 +150,7 @@ export default function PenggunaPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700">Peran</label>
             <select value={peran} onChange={e => setPeran(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
-              <option value="peminjam">Peminjam</option>
-              <option value="petugas">Petugas</option>
+              <option value="siswa">Siswa (Anggota)</option>
               <option value="admin">Admin</option>
             </select>
           </div>

@@ -177,7 +177,7 @@ export default function BukuPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Kelola Buku Gudang</h1>
+      <h1 className="text-2xl font-bold mb-6">Kelola Buku Perpustakaan</h1>
 
       <div className="bg-white p-6 rounded-lg shadow-sm mb-8 relative border border-gray-100">
         {editId && <div className="absolute top-0 left-0 w-full h-1 bg-yellow-400 rounded-t-lg"></div>}
