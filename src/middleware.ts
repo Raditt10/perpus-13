@@ -19,7 +19,7 @@ export default withAuth(
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    if (pathname.startsWith("/siswa") && token?.role !== "siswa") {
+    if (pathname.startsWith("/siswa") && token?.role !== "peminjam") {
       return NextResponse.redirect(new URL("/login", req.url));
     }
 
